@@ -1,5 +1,3 @@
-# PigPen Tutorial
-
 Getting started with Clojure and PigPen is really easy. Just follow the steps below to get up and running.
 
   1. Install [Leiningen](https://github.com/technomancy/leiningen#leiningen)
