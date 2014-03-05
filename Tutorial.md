@@ -6,7 +6,7 @@ Getting started with Clojure and PigPen is really easy. Just follow the steps be
   2. Create a new leiningen project with `lein new pigpen-demo`. This will create a pigpen-demo folder for your project.
   3. Add PigPen as a dependency by changing the dependencies in your project's `project.clj` file to look like this:
 
-    ``` clj
+    ``` clojure
       :dependencies [[org.clojure/clojure "1.5.1"]
                      [com.netflix.pigpen/pigpen "0.2.0"]]
       :profiles {:dev {:dependencies [[org.apache.pig/pig "0.11.1"]
@@ -55,7 +55,7 @@ And then run the script to return our data:
 Now let's transform our data:
 
 ``` clj
-(defn my-data []
+(defn my-data-1 []
   (->>
     (pig/load-tsv "input.tsv")
     (pig/map (fn [[a b c]]
@@ -66,14 +66,14 @@ Now let's transform our data:
 If we run the script now, our output data reflects the transformation:
 
 ``` clj
-=> (pig/dump (my-data))
+=> (pig/dump (my-data-1))
 [{:sum 3, :name "foo"} {:sum 9, :name "bar"}]
 ```
 
 And we can filter the data too:
 
 ``` clj
-(defn my-data []
+(defn my-data-2 []
   (->>
     (pig/load-tsv "input.tsv")
     (pig/map (fn [[a b c]]
@@ -82,14 +82,14 @@ And we can filter the data too:
     (pig/filter (fn [{:keys [sum]}]
                   (< sum 5)))))
 
-=> (pig/dump (my-data))
+=> (pig/dump (my-data-2))
 [{:sum 3, :name "foo"}]
 ```
 
 It's generally a good practice to separate the loading of the data from our business logic. Let's separate our script into multiple functions and add a store operator:
 
 ``` clj
-(defn my-data [input-file]
+(defn my-data-3 [input-file]
   (pig/load-tsv input-file))
 
 (defn my-func [data]
@@ -102,7 +102,7 @@ It's generally a good practice to separate the loading of the data from our busi
 
 (defn my-query [input-file output-file]
   (->>
-    (my-data input-file)
+    (my-data-3 input-file)
     (my-func)
     (pig/store-clj output-file)))
 ```
@@ -137,47 +137,3 @@ $ cat output.clj/part-m-00000
 ```
 
 _Note: Pig can't overwrite files, so you'll need to delete this folder to run again. Another recommended option is to put a timestamp in the path._
-
-We'll use unit tests from here on to demonstrate a few more commands. 
-
-Take a look at `command`:
-
-``` clj
-(deftest test-join
-  (let [left  (pig/return [{:a 1 :b 2} {:a 1 :b 3} {:a 2 :b 4}])
-        right (pig/return [{:c 1 :d "foo"} {:c 2 :d "bar"} {:c 2 :d "baz"}])
-
-        command (pig/join [(left :on :a)
-                           (right :on :c)]
-                          (fn [l r] [(:b l) (:d r)]))]
-
-    (is (= (pig/dump command)
-           [[2 "foo"]
-            [3 "foo"]
-            [4 "bar"]
-            [4 "baz"]]))))
-```
-
-This is how to join data in PigPen. You can specify 2 or more relations to join. See the docs for options regarding outer joins and nil handling. The last argument is the consolidation function - for each record from `left` & `right` that are joined, this function is called to merge the results.
-
-Note that the return type of this function isn't a map. You can return anything from a PigPen function - vectors, strings, anything. Maps are generally the easiest to destructure in the next operator, but it's entirely up to you.
-
-Next is a common map-reduce pattern - co-group:
-
-``` clj
-(deftest test-cogroup
-  (let [left  (pig/return [{:a 1 :b 2} {:a 1 :b 3} {:a 2 :b 4}])
-        right (pig/return [{:c 1 :d "foo"} {:c 2 :d "bar"} {:c 2 :d "baz"}])
-
-        command (pig/cogroup [(left :on :a)
-                              (right :on :c)]
-                             (fn [k l r] [k (map :b l) (map :d r)]))]
-
-    (is (= (pig/dump command)
-           [[1 [2 3] ["foo"]]
-            [2 [4]   ["bar" "baz"]]]))))
-```
-
-A cogroup is similar to a join, but instead of flattening the matching rows, all of the values are passed to the consolidation function. Note that our function takes 3 arguments - the first one is the key was joined, the rest are collections of the values that match the key for each of the relations.
-
-It is quite common in map-reduce for the individual groups in a group-by or cogroup to be very large. In these cases, we may need to incrementally aggregate the data in parallel. To accomplish this, we use the functions in pigpen.fold. Check out the pigpen.fold namespace for more info and usage.

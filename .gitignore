@@ -1,0 +1,5 @@
+*.html
+.classpath
+.project
+target
+word-count.pig

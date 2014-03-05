@@ -1,16 +1,18 @@
-# PigPen for Clojure Users
+# Operators
 
-_Note: Make sure you're using Clojure 1.5.1 or greater_
-
-## Operators
-
-Most of the usual operators you use on seqs ([`map`](http://netflix.github.io/PigPen/pigpen.core.html#var-map), [`mapcat`](http://netflix.github.io/PigPen/pigpen.core.html#var-mapcat), [`filter`](http://netflix.github.io/PigPen/pigpen.core.html#var-filter), [`reduce`](http://netflix.github.io/PigPen/pigpen.core.html#var-reduce), [`group-by`](http://netflix.github.io/PigPen/pigpen.core.html#var-group-by), [`into`](http://netflix.github.io/PigPen/pigpen.core.html#var-into), [`take`](http://netflix.github.io/PigPen/pigpen.core.html#var-take)) have PigPen equivalents. Check out the [full docs](http://netflix.github.io/PigPen/pigpen.core.html) for the whole list of what is supported.
+Most of the usual operators you use on seqs ([`map`](http://netflix.github.io/PigPen/pigpen.core.html#var-map), [`mapcat`](http://netflix.github.io/PigPen/pigpen.core.html#var-mapcat), [`filter`](http://netflix.github.io/PigPen/pigpen.core.html#var-filter), [`reduce`](http://netflix.github.io/PigPen/pigpen.core.html#var-reduce), [`group-by`](http://netflix.github.io/PigPen/pigpen.core.html#var-group-by), [`into`](http://netflix.github.io/PigPen/pigpen.core.html#var-into), [`take`](http://netflix.github.io/PigPen/pigpen.core.html#var-take)) have PigPen equivalents. Check out the [API docs](http://netflix.github.io/PigPen/pigpen.core.html) for the whole list of what is supported.
 
 _Note: The operators don't return the actual data. They return an expression tree that can be later translated into either a script or run locally._
 
+Start by requiring pigpen.core:
+
+``` clj
+(require '[pigpen.core :as pig])
+```
+
 Here's what's different and/or new in PigPen:
 
-### Load / Store
+## Load / Store
 
 The load operators in PigPen are kind of like a reader plus line-seq that returns a lazy sequence that's disposed of when you finish reading. Conceptually, you can just think of it as something that returns a lazy seq you don't have to worry about closing.
 
@@ -28,8 +30,8 @@ In this example, we're reading Pig data structures from the file input.tsv. If o
 Our output would be this:
 
 ``` clj
-([1 2 3]
- [4 5 6])
+'(["1" "2" "3"]
+  ["4" "5" "6"])
 ```
 
 There are also loaders that will read Clojure and other formats. Check out the docs for more examples.
@@ -44,13 +46,16 @@ There are a few storage options:
 
 Check out the docs for more examples.
 
-### Joins
+## Joins
 
-List comprehensions (`clojure.core/for`) aren't supported because they don't translate very well into map-reduce. Instead, we opted to go with [`pig/join`](http://netflix.github.io/PigPen/pigpen.core.html#var-join):
+List comprehensions, `clojure.core/for`, aren't supported because they don't translate very well into map-reduce. Instead, we opted to go with [`pig/join`](http://netflix.github.io/PigPen/pigpen.core.html#var-join):
 
 ``` clj
-(pig/join (foo on :a)
-          (bar on (fn [bar] (-> bar second str)))
+(def foo (pig/return [{:a "xyz"}]))
+(def bar (pig/return [[42 'xyz]]))
+
+(pig/join [(foo on :a)
+           (bar on (fn [bar] (-> bar second str)))]
           (fn [foo bar] (vector foo bar)))
 ```
 
@@ -61,7 +66,7 @@ List comprehensions (`clojure.core/for`) aren't supported because they don't tra
 
 There are many options and variants for joins. Look at [`pig/cogroup`](http://netflix.github.io/PigPen/pigpen.core.html#var-cogroup) also - it's like a join without the flatten. Check out the [full docs](http://netflix.github.io/PigPen/pigpen.core.html) for more examples.
 
-### Set operations
+## Set operations
 
 Clojure has clojure.set, but it doesn't handle multi-set operations. PigPen has both:
 
@@ -81,7 +86,9 @@ When you want to restrict the amount of data used in a map-reduce job, it's ofte
 A better approach is to [sample](http://netflix.github.io/PigPen/pigpen.core.html#var-sample) the data by taking a random percentage of it.
 
 ``` clj
-(pig/sample 0.01 my-relation)
+(def data (pig/return (range 100000)))
+
+(pig/sample 0.01 data)
 ```
 
 This command will take 1% of the data at random.

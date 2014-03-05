@@ -1,17 +1,23 @@
-# PigPen for Pig Users
-
-## Getting started
-
-Getting started with Clojure and PigPen is really easy. Just follow the steps in the [tutorial](https://github.com/Netflix/PigPen#pigpen-tutorial) to get up and running.
-
-_Note: If you are not familiar at all with [Clojure](http://clojure.org/), I strongly recommend that you try a tutorial [here](http://tryclj.com/), [here](http://java.ociweb.com/mark/clojure/article.html), or [here](http://learn-clojure.com/) to understand some of the [basics](http://clojure.org/cheatsheet)._
-
-## Translations
+# Operators
 
 Here are what some common Pig commands look like in PigPen
 
-FOREACH / GENERATE -> [`pig/map`](http://netflix.github.io/PigPen/pigpen.core.html#var-map)
+Start by requiring pigpen.core:
 
+``` clj
+(require '[pigpen.core :as pig])
+```
+
+And create some mock data:
+
+``` clj
+(def foo (pig/return [{:a [1 2 3], :b 4, :c 5}]))
+(def bar (pig/return [{:a [6 7 8], :b 9, :c 0}]))
+```
+
+### FOREACH / GENERATE
+
+In Pig...
 ``` pig
 bar = FOREACH foo GENERATE
     a,
@@ -25,8 +31,11 @@ bar = FOREACH foo GENERATE
           foo)
 ```
 
-FOREACH / GENERATE / FLATTEN -> [`pig/mapcat`](http://netflix.github.io/PigPen/pigpen.core.html#var-mapcat)
+See [`pig/map`](http://netflix.github.io/PigPen/pigpen.core.html#var-map)
 
+### FOREACH / GENERATE / FLATTEN
+
+In Pig...
 ``` pig
 bar = FOREACH foo GENERATE
     FLATTEN(a);
@@ -36,8 +45,11 @@ bar = FOREACH foo GENERATE
 (pig/mapcat :a foo)
 ```
 
-FILTER -> [`pig/filter`](http://netflix.github.io/PigPen/pigpen.core.html#var-filter)
+See [`pig/mapcat`](http://netflix.github.io/PigPen/pigpen.core.html#var-mapcat)
 
+### FILTER
+
+In Pig...
 ``` pig
 bar = FILTER foo by a == 1;
 ```
@@ -46,8 +58,11 @@ bar = FILTER foo by a == 1;
 (pig/filter (fn [{:keys [a]}] (= a 1)) foo)
 ```
 
-LIMIT -> [`pig/take`](http://netflix.github.io/PigPen/pigpen.core.html#var-take)
+See [`pig/filter`](http://netflix.github.io/PigPen/pigpen.core.html#var-filter)
 
+### LIMIT
+
+In Pig...
 ``` pig
 bar = LIMIT foo 1;
 ```
@@ -56,22 +71,28 @@ bar = LIMIT foo 1;
 (pig/take 1 foo)
 ```
 
-JOIN -> [`pig/join`](http://netflix.github.io/PigPen/pigpen.core.html#var-join)
+See [`pig/take`](http://netflix.github.io/PigPen/pigpen.core.html#var-take)
 
+### JOIN
+
+In Pig...
 ``` pig
 baz = JOIN foo BY a, bar BY b;
 ```
 ... and in PigPen ...
 ``` clj
-(pig/join (foo on :a)
-          (bar on :b)
-          (fn [f b] ...))
+(pig/join [(foo on :a)
+           (bar on :b)]
+          (fn [f b] (merge f b)))
 ```
+
+See [`pig/join`](http://netflix.github.io/PigPen/pigpen.core.html#var-join)
 
 _Note that PigPen's join has an implicit function at the end to combine the rows_
 
-GROUP BY -> [`pig/group-by`](http://netflix.github.io/PigPen/pigpen.core.html#var-group-by)
+### GROUP BY
 
+In Pig...
 ``` pig
 bar = GROUP foo BY a;
 ```
@@ -80,7 +101,9 @@ bar = GROUP foo BY a;
 (pig/group-by :a foo)
 ```
 
-## Pig issues that motivated PigPen
+See [`pig/group-by`](http://netflix.github.io/PigPen/pigpen.core.html#var-group-by)
+
+# Pig issues that motivated PigPen
 
 Let's start by looking at word count line by line in Pig
 
@@ -181,7 +204,7 @@ STORE token_counts INTO 'output.tsv';
 
 The takeaway from all of this is that names in Pig scripts tend to stretch across the script, making it very difficult to inject mock data without modifying the script. In addition to that, Pig forces you to name every command, which can be very tedious. To contrast, in PigPen you only have to define names where you want them. If you have a bunch of steps to compute data, you can easily thread them together using Clojure threading macros ([->>](http://clojuredocs.org/clojure_core/clojure.core/-%3E%3E)). The names within the data are entirely in your control, making them trivial to mock out without any changes to the script.
 
-### Nil handling
+## Nil handling
 
 Null handling in Pig is very fragile. A null value in the wrong place that wouldn't affect the output can kill a script that's been running for hours. Clojure has a convention that nils should be handled as soft failures. For example, if you're looking up a key in a map and the map doesn't contain the key, simply return nil instead of throwing an exception.
 
@@ -189,7 +212,7 @@ This plays into how Clojure will count things vs how Pig will. If you have a set
 
 In any place where there was a choice of how to handle nils, we went with the Clojure convention.
 
-### Types in PigPen (or lack thereof)
+## Types in PigPen (or lack thereof)
 
 Types are optional in Pig, but a lot stuff won't work without them. For example, say you load string data without specifying the type and pass it to a UDF. Instead of getting a string, you'll get a list with a tuple that contains each of the bytes of the string.
 
@@ -203,7 +226,7 @@ Pig types are confusing. For example, every item in a bag must also be wrapped i
 
 None of these are problems for PigPen because it relies on the Clojure type system, where data is just data. A string is always a string, and you can count objects of any type.
 
-### Data format
+## Data format
 
 The Pig data format is not idempotent because it doesn't escape string literals. This means that there's ambiguity when you read the following line. There's no way to tell which comma belongs where, what was a number/boolean, or what was a number/boolean stored as a string.
 
@@ -221,7 +244,7 @@ Here's the same data in EDN (commas added between elements for clarity):
 
 Because of this, when working with Clojure data there is no need to specify a schema for anything.
 
-### Name what you want to
+## Name what you want to
 
 In Pig, every relation must be named:
 
@@ -241,10 +264,10 @@ In PigPen, we can thread these commands together and avoid having to name the in
 
 ``` clj
 (->> foo
-  (pig/map ...)
-  (pig/filter ...)
+  (pig/map inc)
+  (pig/filter even?)
   #_(pig/take 2)
-  (pig/map ...))
+  (pig/map dec))
 ```
 
 Note also that I can comment out any form (using `#_`) and not have to worry about changing downstream consumers.
@@ -287,34 +310,30 @@ Now I've ended up with a field with the name `j1::j0::a::i`. If I wanted to sub 
 Let's take a look at the PigPen version:
 
 ``` clj
-(let [a (pig/load-pig "numbers0.tsv" [i w])
-      b (pig/load-pig "numbers1.tsv" [i x])
-      c (pig/load-pig "numbers2.tsv" [i y])
-      d (pig/load-pig "numbers3.tsv" [i z])
+=> (let [a (pig/return [{:i 1 :w 1}])
+         b (pig/return [{:i 1 :x 2}])
+         c (pig/return [{:i 1 :y 3}])
+         d (pig/return [{:i 1 :z 4}])
 
-      j0 (pig/join [(a :on :i)
-                    (b :on :i)]
-                   merge)
-        
-      j1 (pig/join [(j0 :on :i)
-                    (c :on :i)]
-                   merge)
-        
-      j2 (pig/join [(j1 :on :i)
-                    (d :on :i)]
-                   merge)]
-  (pig/dump j2))
-```
-
-_Note: `merge` is a Clojure function that takes any number of maps and merges them together._
-
-When we run this, it returns the following data:
-
-``` clj
-{:i 1, :w 1, :x 2, :y 3, :z 4}
+         j0 (pig/join [(a :on :i)
+                       (b :on :i)]
+                      merge)
+         
+         j1 (pig/join [(j0 :on :i)
+                       (c :on :i)]
+                      merge)
+         
+         j2 (pig/join [(j1 :on :i)
+                       (d :on :i)]
+                      merge)]
+     (pig/dump j2))
+     
+[{:i 1, :w 1, :x 2, :y 3, :z 4}]     
 ```
 
 Simple, no? By using a consolidation function after each join, we get away from that nasty naming problem altogether.
+
+_Note: `merge` is a Clojure function that takes any number of maps and merges them together._
 
 <!--
 
