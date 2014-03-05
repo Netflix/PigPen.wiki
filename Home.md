@@ -1,4 +1,4 @@
-![](logo.png)
+![](/logo.png)
 
 PigPen is map-reduce for Clojure. It compiles to [Apache Pig](http://pig.apache.org/), but you don't need to know much about Pig to use it.
 
