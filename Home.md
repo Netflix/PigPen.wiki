@@ -87,6 +87,8 @@ Note that `inc-two`, `lower-bound`, and `upper-bound` are present when we genera
 
 _Note: To exclude a local variable, add the metadata ^:local to the declaration._
 
+Read more about [closures here](https://github.com/Netflix/PigPen/wiki/Closures)
+
 # So how do I use it?
 
 Just tell PigPen where to write the query as a Pig script:
@@ -95,7 +97,7 @@ Just tell PigPen where to write the query as a Pig script:
 (pig/write-script "word-count.pig" (word-count-query "input.tsv" "output.tsv"))
 ```
 
-And now you have a Pig script which you can submit to your cluster. The script uses `pigpen.jar`, an uberjar with all of the required dependencies along with your code. The easiest way to create this jar is to build an uberjar for your project. Check out the [tutorial](Tutorial.md) for how to build an uberjar and run the script in Pig.
+And now you have a Pig script which you can submit to your cluster. The script uses `pigpen.jar`, an uberjar with all of the required dependencies along with your code. The easiest way to create this jar is to build an uberjar for your project. Check out the [tutorial](https://github.com/Netflix/PigPen/wiki/Tutorial) for how to build an uberjar and run the script in Pig.
 
 As you saw before, we can also use [`pig/dump`](http://netflix.github.io/PigPen/pigpen.core.html#var-dump) to run the query locally and return Clojure data:
 

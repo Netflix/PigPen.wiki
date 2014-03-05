@@ -75,7 +75,7 @@ Clojure has clojure.set, but it doesn't handle multi-set operations. PigPen has 
   * [`pig/intersection`](http://netflix.github.io/PigPen/pigpen.core.html#var-intersection) - Similar to `clojure.set/intersection`
   * [`pig/intersection-multiset`](http://netflix.github.io/PigPen/pigpen.core.html#var-intersection-multiset) - Computes the multiset intersection
   * [`pig/difference`](http://netflix.github.io/PigPen/pigpen.core.html#var-difference) - Similar to `clojure.set/difference`
-  * [`pig/difference-multiset`](http://netflix.github.io/PigPen/pigpen.core.html#var-multiset) - Computes the multiset difference
+  * [`pig/difference-multiset`](http://netflix.github.io/PigPen/pigpen.core.html#var-difference-multiset) - Computes the multiset difference
 
  Check out the [docs](http://netflix.github.io/PigPen/pigpen.core.html) for examples of how multiset operations are different.
 

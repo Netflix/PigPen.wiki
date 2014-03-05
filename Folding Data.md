@@ -8,7 +8,7 @@ We can use a similar mechanism to compute the average of a large set of numbers.
 
 # Where to use folding
 
-There are three places to use a fold operation. You can reduce the entire dataset using [`pig/fold`](http://netflix.github.io/PigPen/pigpen.pig.html#var-fold):
+There are three places to use a fold operation. You can reduce the entire dataset using [`pig/fold`](http://netflix.github.io/PigPen/pigpen.core.html#var-fold):
 
 ``` clj
 (require '[pigpen.core :as pig]
@@ -22,7 +22,7 @@ There are three places to use a fold operation. You can reduce the entire datase
 [4]
 ```
 
-Or apply a fold to the groupings produced by [`pig/group-by`](http://netflix.github.io/PigPen/pigpen.pig.html#var-group-by):
+Or apply a fold to the groupings produced by [`pig/group-by`](http://netflix.github.io/PigPen/pigpen.core.html#var-group-by):
 
 ``` clj
 => (->>
@@ -35,7 +35,7 @@ Or apply a fold to the groupings produced by [`pig/group-by`](http://netflix.git
 #{["a" 1] ["b" 2] ["c" 3]}
 ```
 
-or [`pig/cogroup`](http://netflix.github.io/PigPen/pigpen.pig.html#var-cogroup):
+or [`pig/cogroup`](http://netflix.github.io/PigPen/pigpen.core.html#var-cogroup):
 
 ``` clj
 (def foos (pig/return [1 2 2 3 3 3]))
