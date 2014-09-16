@@ -80,7 +80,7 @@ Example of debug mode enabled:
     (pig/load-tsv "input.tsv")
     (pig/map count)))
     
-(pig/write-script "my-script.pig" {:debug "/debug-output/"} (my-pigpen-query))
+(pig/write-script "my-debug-script.pig" {:debug "/debug-output/"} (my-pigpen-query))
 ```
 
 To enable visualization, take a look at [`pig/show`](http://netflix.github.io/PigPen/pigpen.core.html#var-show) and [`pig/dump&show`](http://netflix.github.io/PigPen/pigpen.core.html#var-dump%26show)

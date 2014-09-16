@@ -7,7 +7,7 @@ Basically, we wrap the custom storage as a new pigpen command. The excessive com
   (:use clojure.test)
   (:require [pigpen.raw :as raw]
             [pigpen.core :as pig]
-            [pigpen.util :refer [pigsym-zero pigsym-inc]]))
+            [pigpen.extensions.test :refer [pigsym-zero pigsym-inc]]))
 
 (defn load-foo
   ([location] (load-foo location {}))

@@ -5,3 +5,7 @@ target
 word-count.pig
 /bin
 /classes
+.lein-failures
+my-debug-script.pig
+my-script.pig
+input.tsv
