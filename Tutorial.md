@@ -5,8 +5,8 @@ Getting started with Clojure and PigPen is really easy. Just follow the steps be
   3. Add PigPen as a dependency by changing the dependencies in your project's `project.clj` file to look like this:
 
     ``` clojure
-      :dependencies [[org.clojure/clojure "1.5.1"]
-                     [com.netflix.pigpen/pigpen "0.2.9"]]
+      :dependencies [[org.clojure/clojure "1.6.0"]
+                     [com.netflix.pigpen/pigpen "0.2.10"]]
       :profiles {:dev {:dependencies [[org.apache.pig/pig "0.11.1"]
                                       [org.apache.hadoop/hadoop-core "1.1.2"]]}}
     ```
