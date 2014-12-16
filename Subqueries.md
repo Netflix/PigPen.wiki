@@ -5,25 +5,23 @@ In this example, say we want to find the row with the greatest timestamp for eac
 ``` clj
 (require '[clojure.test :refer :all]
          '[pigpen.core :as pig]
-         '[pigpen.fold :as fold]
-         '[clj-time.core :as time]
-         '[clj-time.coerce :as coerce])
+         '[pigpen.fold :as fold])
 
 (deftest test-subquery
   (let [command (->>
-                  (pig/return [["A" 10 (time/date-time 2011 01 01 23 59 00)]
-                               ["A" 11 (time/date-time 2011 01 01 23 59 59)]
-                               ["A" 12 (time/date-time 2011 01 01 23 00 59)]
-                               ["B" 20 (time/date-time 2011 02 01 01 00 00)]
-                               ["B" 21 (time/date-time 2011 02 02 01 00 00)]
-                               ["C" 30 (time/date-time 2011 03 01 03 00 00)]])
+                  (pig/return [["A" 10 20110101235900]
+                               ["A" 11 20110101235959]
+                               ["A" 12 20110101230059]
+                               ["B" 20 20110201010000]
+                               ["B" 21 20110202010000]
+                               ["C" 30 20110301030000]])
                   (pig/group-by first
-                    {:fold (fold/max-key (fn [[_ _ dt]] (coerce/to-long dt)))})
+                    {:fold (fold/max-key last)})
                   (pig/map (fn [[_ max]] max)))]
     (is (= (set (pig/dump command))
-           #{["A" 11 (time/date-time 2011 01 01 23 59 59)]
-             ["B" 21 (time/date-time 2011 02 02 01 00 00)]
-             ["C" 30 (time/date-time 2011 03 01 03 00 00)]}))))
+           #{["A" 11 20110101235959]
+             ["B" 21 20110202010000]
+             ["C" 30 20110301030000]}))))
 ```
 
 This folds each group and uses fold/max-key to compute the row with the highest timestamp. That means that the operation is done mostly in the mappers - each one computes the max for each of its groups, leaving the reducers with much less work to do.
