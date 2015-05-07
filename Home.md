@@ -1,6 +1,6 @@
 ![](wiki/logo.png)
 
-PigPen is map-reduce for Clojure. It compiles to [Apache Pig](http://pig.apache.org/), but you don't need to know much about Pig to use it.
+PigPen is map-reduce for Clojure, or distributed Clojure. It compiles to [Apache Pig](http://pig.apache.org/) or [Cascading](http://www.cascading.org/) but you don't need to know much about either of them to use it.
 
 #What is PigPen?
 
@@ -94,7 +94,9 @@ Read more about [closures here](https://github.com/Netflix/PigPen/wiki/Closures)
 Just tell PigPen where to write the query as a Pig script:
 
 ``` clj
-(pig/write-script "word-count.pig" (word-count-query "input.tsv" "output.tsv"))
+(require '[pigpen.pig])
+
+(pigpen.pig/write-script "word-count.pig" (word-count-query "input.tsv" "output.tsv"))
 ```
 
 And now you have a Pig script which you can submit to your cluster. The script uses `pigpen.jar`, an uberjar with all of the required dependencies along with your code. The easiest way to create this jar is to build an uberjar for your project. Check out the [tutorial](https://github.com/Netflix/PigPen/wiki/Tutorial) for how to build an uberjar and run the script in Pig.
@@ -116,8 +118,8 @@ _Note: `set` is used because the ordering of the resulting data is not determini
 
 Getting started with Clojure and PigPen is really easy.
 
-  * The [wiki](https://github.com/Netflix/PigPen/wiki) explains what PigPen does and why we made it
   * The [tutorial](https://github.com/Netflix/PigPen/wiki/Tutorial) is the best way to get Clojure and PigPen installed and start writing queries
   * The [full API](http://netflix.github.io/PigPen/pigpen.core.html) lists all of the operators with example usage
   * [PigPen for Clojure users](https://github.com/Netflix/PigPen/wiki/Getting_Started_for_Clojure_Users) is great for Clojure users new to map-reduce
   * [PigPen for Pig users](https://github.com/Netflix/PigPen/wiki/Getting_Started_for_Pig_Users) is great for Pig users new to Clojure
+  * [PigPen for Cascading users](https://github.com/Netflix/PigPen/wiki/Getting_Started_for_Cascading_Users) is great for Cascading users new to Clojure

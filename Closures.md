@@ -70,3 +70,30 @@ Or mark the data as local:
   (foo-local ^:local {:a 1, :b 2})
   (pig/store-tsv "output.tsv"))
 ```
+
+However, there are limitations to this. If a function is already compiled, we can't serialize that and send it to the cluster. All of the core PigPen commands that take user functions also contain a macro that traps the user function before it is evaluated.
+
+What does this mean? You normally can't do this:
+
+``` clj
+(defn foo [f data]
+  (pig/map f data))
+```
+
+This doesn't work because `f` is already compiled by the time we get it. To do something like this, you would need to trap `f` yourself and call the primitive version of `map`.
+
+For example:
+
+``` clj
+(require '[pigpen.core.fn :as pig-fn])
+
+(defn foo [f data]
+  (pig-fn/map* f data))
+
+(->>
+  (pig/return [1 2 3])
+  (foo (pig-fn/trap (fn [x] (* x x))))
+  (pig/dump))
+```
+
+Because we called [`pigpen.core.fn/trap`](http://netflix.github.io/PigPen/pigpen.core.fn.html#var-trap) on our function, we can now pass it to [`pigpen.core.fn/map*`](http://netflix.github.io/PigPen/pigpen.core.fn.html#var-map*), which is a version of [`pigpen.core/map`](http://netflix.github.io/PigPen/pigpen.core.html#var-map) that expects a quoted function.

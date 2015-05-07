@@ -9,3 +9,4 @@ word-count.pig
 my-debug-script.pig
 my-script.pig
 input.tsv
+.nrepl-port

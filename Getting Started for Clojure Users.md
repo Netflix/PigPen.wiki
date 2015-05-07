@@ -42,7 +42,7 @@ There are a few storage options:
 
   * [`(pig/store-clj "output.clj" my-relation)`](http://netflix.github.io/PigPen/pigpen.core.html#var-store-clj) - Stores the relation as EDN
   * [`(pig/store-tsv "output.tsv" my-relation)`](http://netflix.github.io/PigPen/pigpen.core.html#var-store-tsv) - Stores the relation as a tsv file. Each element must be a seq and each value is a column.
-  * [`(pig/store-pig "output.pig" my-relation)`](http://netflix.github.io/PigPen/pigpen.core.html#var-store-pig) - Stores the relation in Pig format (not recommended - not idempotent)
+  * [`(pig/store-json "output.json" my-relation)`](http://netflix.github.io/PigPen/pigpen.core.html#var-store-json) - Stores the relation as a json file.
 
 Check out the docs for more examples.
 
@@ -95,12 +95,3 @@ This command will take 1% of the data at random.
 
 Note: PigPen also supports [`pig/take`](http://netflix.github.io/PigPen/pigpen.core.html#var-take), which is much more useful when running locally to debug a script.
 
-## Local Mode
-
-When run locally, pigpen is translated into [rx](https://github.com/Netflix/RxJava), though you won't see any Observables unless you want to.
-
-To run locally, use [`pig/dump`](http://netflix.github.io/PigPen/pigpen.core.html#var-dump). This will translate the PigPen into rx and execute it.
-
-  * If the last statement is a relation, data is returned
-  * If the last statement is a store command, the data is written to a file and `[]` is returned
-  * If the last statement is a script command, the output is the result of merging the relations together (usually `[]` from multiple store commands)

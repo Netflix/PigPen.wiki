@@ -34,11 +34,12 @@
 (defn try-eval [form]
   (try
     (eval form)
-    (catch Throwable z 
-      (throw (Exception.
-               (str "evaluating\n" form "\n" z))))))
+    (catch Throwable z
+      (throw (ex-info "Exception while evaluating"
+                      {:form form} z)))))
 
 (defn test-markdown [n md]
+  (println "\nParsing " md)
   (binding [*ns* (create-ns n)]
     (eval `(ns ~n))
     (doall

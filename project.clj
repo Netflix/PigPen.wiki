@@ -3,7 +3,9 @@
   :url "http://example.com/FIXME"
   :license {:name "Eclipse Public License"
             :url "http://www.eclipse.org/legal/epl-v10.html"}
-  :dependencies [[org.clojure/clojure "1.5.1"]
-                 [com.netflix.pigpen/pigpen "0.2.13"]]
-  :profiles {:dev {:dependencies [[org.apache.pig/pig "0.11.1"]
+  :repositories [["conjars" "http://conjars.org/repo"]]
+  :dependencies [[org.clojure/clojure "1.6.0"]
+                 [com.netflix.pigpen/pigpen-pig "0.3.0-rc.7"]
+                 [com.netflix.pigpen/pigpen-cascading "0.3.0-rc.7"]]
+  :profiles {:dev {:dependencies [[org.apache.pig/pig "0.13.0"]
                                   [org.apache.hadoop/hadoop-core "1.1.2"]]}})

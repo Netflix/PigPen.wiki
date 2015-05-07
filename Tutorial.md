@@ -2,13 +2,22 @@ Getting started with Clojure and PigPen is really easy. Just follow the steps be
 
   1. Install [Leiningen](https://github.com/technomancy/leiningen#leiningen)
   2. Create a new leiningen project with `lein new pigpen-demo`. This will create a pigpen-demo folder for your project.
-  3. Add PigPen as a dependency by changing the dependencies in your project's `project.clj` file to look like this:
+  3. a. To use Pig, add PigPen as a dependency by changing the dependencies in your project's `project.clj` file to look like this:
 
     ``` clojure
       :dependencies [[org.clojure/clojure "1.6.0"]
-                     [com.netflix.pigpen/pigpen "0.2.13"]]
-      :profiles {:dev {:dependencies [[org.apache.pig/pig "0.11.1"]
+                     [com.netflix.pigpen/pigpen-pig "0.3.0-rc.7"]]
+      :profiles {:dev {:dependencies [[org.apache.pig/pig "0.13.0"]
                                       [org.apache.hadoop/hadoop-core "1.1.2"]]}}
+    ```
+
+     b. To use Cascading, add PigPen as a dependency by changing the dependencies in your project's `project.clj` file to look like this:
+
+    ``` clojure
+      :repositories [["conjars" "http://conjars.org/repo"]]
+      :dependencies [[org.clojure/clojure "1.6.0"]
+                     [com.netflix.pigpen/pigpen-cascading "0.3.0-rc.7"]]
+      :profiles {:dev {:dependencies [[org.apache.hadoop/hadoop-core "1.1.2"]]}}
     ```
 
   4. Run `lein repl` to start a REPL for your new project.
@@ -16,7 +25,7 @@ Getting started with Clojure and PigPen is really easy. Just follow the steps be
 
 If you have any questions, or if something doesn't look quite right, contact us here: pigpen-support@googlegroups.com
 
-_Note: If you are not familiar at all with [Clojure](http://clojure.org/), I strongly recommend that you try a tutorial [here](http://tryclj.com/), [here](http://java.ociweb.com/mark/clojure/article.html), or [here](http://learn-clojure.com/) to understand some of the [basics](http://clojure.org/cheatsheet)._
+_Note: It is strongly recommended to familiarize yourself with Clojure before using PigPen._
 
 _Note: PigPen requires Clojure 1.5.1 or greater. The Leiningen example uses Leiningen 2.0 or greater._
 
@@ -116,12 +125,14 @@ Now we can define a unit test for our query:
            [{:sum 3, :name "foo"}]))))
 ```
 
-The function [`pig/dump`](http://netflix.github.io/PigPen/pigpen.core.html#var-dump) takes any PigPen query, executes it locally, and returns the data. Note that [`pig/store`](http://netflix.github.io/PigPen/pigpen.core.html#var-store-tsv) commands return `[]`.
+The function [`pig/dump`](http://netflix.github.io/PigPen/pigpen.core.html#var-dump) takes any PigPen query, executes it locally, and returns the data.
 
 If we want to generate a script, that's easy too:
 
 ``` clj
-(pig/write-script "my-script.pig" (my-query "input.tsv" "output.clj"))
+(require '[pigpen.pig])
+
+(pigpen.pig/write-script "my-script.pig" (my-query "input.tsv" "output.clj"))
 ```
 
 We can optionally run our script locally in Pig (if you have it installed, which is a not a requirement of PigPen). The easiest way to build the pigpen jar is to build an uberjar for our project. From the command line:
@@ -135,3 +146,5 @@ $ cat output.clj/part-m-00000
 ```
 
 _Note: Pig can't overwrite files, so you'll need to delete this folder to run again. Another recommended option is to put a timestamp in the path._
+
+See [PigPen for Cascading users](https://github.com/Netflix/PigPen/wiki/Getting_Started_for_Cascading_Users) for how to convert a PigPen query into a Cascading flow.
