@@ -13,8 +13,7 @@ PigPen can also be used with Cloudera distributions of Hadoop. All you need to d
                  [com.netflix.pigpen/pigpen "0.3.0"]]
   :profiles {:dev {:dependencies
                    [[org.apache.hadoop/hadoop-client "2.0.0-mr1-cdh4.4.0"]
-                    [org.apache.pig/pig "0.11.0-cdh4.4.0"]
-                    [org.apache.hadoop/hadoop-client "2.0.0-mr1-cdh4.4.0"]]}})
+                    [org.apache.pig/pig "0.11.0-cdh4.4.0"]]}})
 ```
 
 This will prevent jar problems when the uberjar is submitted to the cluster.
