@@ -5,7 +5,7 @@
             :url "http://www.eclipse.org/legal/epl-v10.html"}
   :repositories [["conjars" "http://conjars.org/repo"]]
   :dependencies [[org.clojure/clojure "1.6.0"]
-                 [com.netflix.pigpen/pigpen-pig "0.3.0"]
-                 [com.netflix.pigpen/pigpen-cascading "0.3.0"]]
+                 [com.netflix.pigpen/pigpen-pig "0.3.1"]
+                 [com.netflix.pigpen/pigpen-cascading "0.3.1"]]
   :profiles {:dev {:dependencies [[org.apache.pig/pig "0.13.0"]
                                   [org.apache.hadoop/hadoop-core "1.1.2"]]}})
