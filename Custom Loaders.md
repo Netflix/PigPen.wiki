@@ -1,5 +1,7 @@
 If you have an existing storage format you want to use, here's how to use it with PigPen.
 
+_For writing data, see: [Custom Storage](https://github.com/Netflix/PigPen/wiki/Custom_Storage)_
+
 Basically, we wrap the custom storage as a new PigPen command. The excessive comments below make the example look bloated, but it's actually very little code.
 
 ``` clj

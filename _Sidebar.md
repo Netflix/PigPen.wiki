@@ -6,6 +6,7 @@
 * [[Design and Features]]
 * Examples
   * [[Custom Loaders]]
+  * [[Custom Storage]]
   * [[Joins and Cogroup]]
   * [[Folding Data]]
   * [[Subqueries]]
