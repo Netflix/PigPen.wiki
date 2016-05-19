@@ -6,7 +6,7 @@ Getting started with Clojure and PigPen is really easy. Just follow the steps be
 
     ``` clojure
       :dependencies [[org.clojure/clojure "1.6.0"]
-                     [com.netflix.pigpen/pigpen-pig "0.3.1"]]
+                     [com.netflix.pigpen/pigpen-pig "0.3.3"]]
       :profiles {:dev {:dependencies [[org.apache.pig/pig "0.13.0"]
                                       [org.apache.hadoop/hadoop-core "1.1.2"]]}}
     ```
